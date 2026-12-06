@@ -11,11 +11,12 @@ use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\Facades\Config;
 use Misaf\VendraSupport\Contracts\TagResolver;
 use Misaf\VendraSupport\Filament\Concerns\ResolvesConfiguredPanels;
-use Misaf\VendraSupport\Support\EloquentTagResolver;
 use Misaf\VendraSupport\Support\TagRelationship;
-use Misaf\VendraSupport\Support\TenantSeeders;
+use Misaf\VendraSupport\Tenancy\TenantSeeders;
+use Misaf\VendraSupport\Tenancy\TenantTableRegistry;
 use Misaf\VendraTagger\Console\Commands\SeedCommand;
 use Misaf\VendraTagger\Models\Tagger;
+use Misaf\VendraTagger\Support\EloquentTagResolver;
 use Misaf\VendraTagger\TaggerPlugin;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
@@ -32,11 +33,9 @@ final class TaggerServiceProvider extends PackageServiceProvider
             ->hasConfigFile()
             ->hasTranslations()
             ->hasMigrations([
-                'add_tenant_id_column_to_tags_table',
-                'rename_order_column_to_position_on_tags_table',
-                'add_index_to_tags_position_column',
+                'create_tag_tables',
             ])
-            ->hasCommands(SeedCommand::class)
+            ->hasConsoleCommand(SeedCommand::class)
             ->hasInstallCommand(function (InstallCommand $command): void {
                 $command->askToStarRepoOnGitHub('misaf/vendra-tagger');
             });
@@ -45,12 +44,11 @@ final class TaggerServiceProvider extends PackageServiceProvider
     public function packageRegistered(): void
     {
         $this->app->singleton(
-            TagResolver::class,
-            function (): EloquentTagResolver {
+            function (): TagResolver {
                 $morphName = Config::string('tags.taggable.morph_name', 'taggable');
                 $pivotModel = Config::string('tags.taggable.class_name', MorphPivot::class);
 
-                if ( ! is_a($pivotModel, MorphPivot::class, true)) {
+                if (! is_a($pivotModel, MorphPivot::class, true)) {
                     $pivotModel = MorphPivot::class;
                 }
 
@@ -65,7 +63,7 @@ final class TaggerServiceProvider extends PackageServiceProvider
         );
 
         Panel::configureUsing(function (Panel $panel): void {
-            if ( ! $this->shouldRegisterOnPanel($panel->getId(), 'vendra-tagger')) {
+            if (! $this->shouldRegisterOnPanel($panel->getId(), 'vendra-tagger')) {
                 return;
             }
 
@@ -75,8 +73,9 @@ final class TaggerServiceProvider extends PackageServiceProvider
 
     public function packageBooted(): void
     {
-        $this->app->make(TenantSeeders::class)->register('vendra-tagger:seed', priority: 70);
+        $this->app->make(TenantTableRegistry::class)->register('tags');
+        $this->app->make(TenantSeeders::class)->register(SeedCommand::class, priority: 70);
 
-        AboutCommand::add('Vendra Tagger', fn() => ['Version' => InstalledVersions::getPrettyVersion('misaf/vendra-tagger')]);
+        AboutCommand::add('Vendra Tagger', fn (): array => ['Version' => InstalledVersions::getPrettyVersion('misaf/vendra-tagger')]);
     }
 }

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Misaf\VendraSupport\Traits\BelongsToTenant;
+use Misaf\VendraSupport\Tenancy\BelongsToTenant;
 use Misaf\VendraTagger\Database\Factories\TaggerFactory;
 use Misaf\VendraTagger\Enums\TaggerPolicyEnum;
 use Misaf\VendraTagger\Models\Tagger;
 
 it('defines the expected tag model contract', function (): void {
-    $tag = new Tagger();
+    $tag = new Tagger;
 
     expect(class_uses_recursive(Tagger::class))->toContain(BelongsToTenant::class)
         ->and($tag->getTable())->toBe('tags')
@@ -16,7 +16,7 @@ it('defines the expected tag model contract', function (): void {
         ->and($tag->translatable)->toBe(['name', 'slug'])
         ->and($tag->getCasts())->toMatchArray([
             'tenant_id' => 'integer',
-            'position'  => 'integer',
+            'position' => 'integer',
         ])
         ->and($tag->determineOrderColumnName())->toBe('position')
         ->and($tag->shouldSortWhenCreating())->toBeTrue();
@@ -47,7 +47,6 @@ it('defines all permissions exposed by the tag resource', function (): void {
         'force-delete-tagger',
         'force-delete-any-tagger',
         'reorder-tagger',
-        'replicate-tagger',
         'restore-tagger',
         'restore-any-tagger',
         'update-tagger',
@@ -59,6 +58,6 @@ it('defines all permissions exposed by the tag resource', function (): void {
 it('uses unique kebab-case permission names', function (): void {
     $permissions = array_column(TaggerPolicyEnum::cases(), 'value');
 
-    expect($permissions)->toHaveCount(count(array_unique($permissions)))
+    expect($permissions)->toHaveSameSize(array_unique($permissions))
         ->each->toMatch('/^[a-z]+(-[a-z]+)*$/');
 });

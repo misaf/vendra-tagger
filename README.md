@@ -2,6 +2,8 @@
 
 Translated, sortable, and tenant-compatible tag management for Vendra applications, with a Filament administration resource built on `spatie/laravel-tags`.
 
+Own the concrete `Misaf\VendraTagger\Support\EloquentTagResolver` adapter here and bind it to Support's `TagResolver` contract. Keep `TagRelationship` and null defaults in Support. Tag consumers and their tests use the contract and relationship metadata without importing the concrete adapter.
+
 ## Features
 
 - Uses Spatie's translated tag names and slugs
@@ -10,14 +12,16 @@ Translated, sortable, and tenant-compatible tag management for Vendra applicatio
 - Derives optional tenant scoping and assignment from `misaf/vendra-support`
 - Provides permission-backed Filament list, create, view, edit, delete, and reorder operations
 - Supports configurable Filament panels and navigation groups
+- Ships `ModelTagsInput`, `ModelTagsEntry`, and `ModelTagsColumn` so tag-consuming packages share one tags field, entry, and column
 
 ## Requirements
 
-- PHP `^8.3`
-- Laravel `^13.0`
-- Filament `^5.6.8`
-- `filament/spatie-laravel-tags-plugin` `^5.6.8`
-- `misaf/vendra-support` `^1.0`
+- PHP 8.4+
+- Laravel 13
+- Filament 5
+- `misaf/vendra-support`
+- `filament/spatie-laravel-tags-plugin`
+- `spatie/laravel-tags`
 
 ## Installation
 
@@ -124,11 +128,11 @@ By default, tag management is available on the `admin` panel in the shared Conte
 
 ## Testing
 
-From a standalone package checkout:
+Run the package checks from the project root:
 
 ```bash
-composer test
-composer analyse
+php artisan test --compact --testsuite=vendra-tagger
+composer stan
 ```
 
 From the Vendra monorepo:

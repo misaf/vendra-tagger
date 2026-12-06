@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 return [
-    'tag'               => 'Tags',
-    'tagger'            => 'Taggers',
-    'tagger_management' => 'Tag Management',
+    'tagger' => 'Tag',
+    'taggers' => 'Tags',
 ];

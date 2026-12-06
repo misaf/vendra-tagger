@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Misaf\VendraTagger\Filament\Resources\Pages;
+namespace Misaf\VendraTagger\Filament\Clusters\Resources\Taggers\Pages;
 
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 use LaraZeus\SpatieTranslatable\Actions\LocaleSwitcher;
 use LaraZeus\SpatieTranslatable\Resources\Pages\ViewRecord\Concerns\Translatable;
-use Misaf\VendraTagger\Filament\Resources\TaggerResource;
+use Misaf\VendraTagger\Filament\Clusters\Resources\Taggers\TaggerResource;
 
 final class ViewTagger extends ViewRecord
 {
@@ -18,7 +18,7 @@ final class ViewTagger extends ViewRecord
 
     public function getBreadcrumb(): string
     {
-        return self::$breadcrumb ?? __('filament-panels::resources/pages/view-record.breadcrumb') . ' ' . __('vendra-tagger::navigation.tagger');
+        return self::$breadcrumb ?? __('filament-panels::resources/pages/view-record.breadcrumb').' '.__('vendra-tagger::navigation.tagger');
     }
 
     protected function getHeaderActions(): array

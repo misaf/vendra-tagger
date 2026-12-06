@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Misaf\VendraTagger\Filament\Resources\Pages;
+namespace Misaf\VendraTagger\Filament\Clusters\Resources\Taggers\Pages;
 
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 use LaraZeus\SpatieTranslatable\Actions\LocaleSwitcher;
 use LaraZeus\SpatieTranslatable\Resources\Pages\EditRecord\Concerns\Translatable;
-use Misaf\VendraTagger\Filament\Resources\TaggerResource;
+use Misaf\VendraTagger\Filament\Clusters\Resources\Taggers\TaggerResource;
 
 final class EditTagger extends EditRecord
 {
@@ -19,7 +19,7 @@ final class EditTagger extends EditRecord
 
     public function getBreadcrumb(): string
     {
-        return self::$breadcrumb ?? __('filament-panels::resources/pages/edit-record.breadcrumb') . ' ' . __('vendra-tagger::navigation.tagger');
+        return self::$breadcrumb ?? __('filament-panels::resources/pages/edit-record.breadcrumb').' '.__('vendra-tagger::navigation.tagger');
     }
 
     protected function getHeaderActions(): array

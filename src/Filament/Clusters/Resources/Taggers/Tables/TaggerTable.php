@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Misaf\VendraTagger\Filament\Clusters\Resources\Taggers\Tables;
+
+use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\QueryBuilder;
+use Filament\Tables\Filters\QueryBuilder\Constraints\DateConstraint;
+use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
+use Filament\Tables\Table;
+use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\NameColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\RowIndexColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\SlugColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\UpdatedAtColumn;
+use Misaf\VendraSupport\Filament\Tables\Filters\QueryBuilder\Constraints\NameConstraint;
+use Misaf\VendraSupport\Filament\Tables\Filters\QueryBuilder\Constraints\PositionConstraint;
+use Misaf\VendraSupport\Filament\Tables\Filters\QueryBuilder\Constraints\SlugConstraint;
+
+final class TaggerTable
+{
+    public static function configure(Table $table): Table
+    {
+        $columns = [
+            RowIndexColumn::make(),
+
+            NameColumn::make(),
+
+            SlugColumn::make(),
+
+            TextColumn::make('type')
+                ->alignStart()
+                ->badge()
+                ->label(__('vendra-tagger::attributes.type'))
+                ->icon(Heroicon::Tag),
+
+            CreatedAtColumn::make()
+                ->sortable(),
+
+            UpdatedAtColumn::make(),
+        ];
+
+        return $table
+            ->columns($columns)
+            ->description(__('vendra-tagger::tables.description.taggers'))
+            ->emptyStateHeading(__('vendra-tagger::tables.empty_state.heading.taggers'))
+            ->emptyStateDescription(__('vendra-tagger::tables.empty_state.description.taggers'))
+            ->emptyStateIcon(Heroicon::OutlinedHashtag)
+            ->filters(
+                [
+                    QueryBuilder::make()
+                        ->constraints([
+                            NameConstraint::make(),
+
+                            SlugConstraint::make(),
+
+                            TextConstraint::make('type')
+                                ->label(__('vendra-tagger::attributes.type')),
+
+                            DateConstraint::make('created_at')
+                                ->label(__('vendra-tagger::attributes.created_at')),
+
+                            DateConstraint::make('updated_at')
+                                ->label(__('vendra-tagger::attributes.updated_at')),
+
+                            PositionConstraint::make(),
+                        ]),
+                ],
+                layout: FiltersLayout::AboveContentCollapsible,
+            )
+            ->recordActions([
+                ActionGroup::make([
+                    ViewAction::make(),
+
+                    EditAction::make(),
+
+                    DeleteAction::make(),
+                ]),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ])
+            ->defaultSort(column: 'id', direction: 'desc')
+            ->reorderable(column: 'position', direction: 'desc');
+    }
+}
